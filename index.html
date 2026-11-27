@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#eee9ff">
+<meta name="description" content="An emergency boarding pass from Delulu Airlines.">
+<title>Emergency Boarding Pass</title>
+<style>
+:root{font-family:ui-rounded,"Avenir Next",system-ui,sans-serif;color:#22153e;background:#eee9ff}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{min-height:100svh;margin:0;padding:24px 16px;display:grid;place-items:center;background:radial-gradient(ellipse at 80% 18%,#ffdbe9,transparent 50%),radial-gradient(ellipse at 10% 90%,#dad4ff,transparent 52%),#eee9ff}
+.ticket{width:min(100%,540px);background:#fffcf6;border:2px solid #30204b;border-radius:24px;box-shadow:6px 8px #30204b}
+header,footer,.route,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header,footer{padding:15px clamp(13px,5vw,27px);font:700 .71rem/1.2 ui-monospace,monospace;letter-spacing:.04em}
+header{border-radius:21px 21px 0 0;background:#d9ceff;border-bottom:2px solid #30204b}
+.stamp{padding:7px;border-radius:6px;background:#ffb8cb;transform:rotate(4deg);white-space:nowrap}
+.content{padding:22px clamp(13px,5vw,32px);text-align:center}
+.route{padding:12px;border-radius:13px;background:#f2edff;text-align:left}.route div:last-child{text-align:right}
+.route small{display:block;font:700 .68rem/1.4 ui-monospace,monospace;color:#554369}.route strong{font-size:clamp(1rem,4.3vw,1.45rem);letter-spacing:-.045em}
+.flight{flex:1;display:flex;align-items:center;gap:6px;font-size:1.35rem}.flight::before,.flight::after{content:"";flex:1;border-top:2px dashed #ad9ccc}
+.mascot{display:grid;place-items:center;width:64px;aspect-ratio:1;margin:22px auto 13px;background:#ffdfa5;border:2px solid #30204b;border-radius:17px;box-shadow:3px 3px #30204b;font-size:1.9rem;transform:rotate(-8deg)}
+h1,h2{margin:0 auto;max-width:13ch;font-size:clamp(2.05rem,8vw,3.45rem);letter-spacing:-.07em;font-weight:850;line-height:1}
+p{max-width:36ch;margin:16px auto 0;color:#503e63;line-height:1.5}
+.actions{justify-content:center;flex-wrap:wrap;margin-top:21px}
+button{max-width:100%;min-height:44px;padding:10px 13px;border:2px solid #30204b;border-radius:12px;background:#fff;color:inherit;font:inherit;font-weight:750;cursor:pointer}
+button:focus-visible,h2:focus-visible{outline:3px solid #562ae1;outline-offset:4px}button:active{transform:translateY(2px)}
+#yes{padding:var(--pad-y,11px) var(--pad-x,16px);font-size:var(--size,1rem);background:#633de3;color:#fff;box-shadow:3px 4px #30204b;transition:font-size .23s,padding .23s}
+#no{font-size:.875rem}.announcement{min-height:2.6em;font:700 .76rem/1.4 ui-monospace,monospace}
+footer{border-top:2px dashed #a498b3;color:#503e63}.seat{text-align:right}
+#accepted .mascot{background:#ffb8cb}#restart{margin-top:20px;background:#f2edff}
+#confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#confetti i{position:absolute;top:-20px;left:var(--start);width:9px;height:15px;border-radius:2px;background:var(--color);animation:fall var(--duration) var(--delay) ease-in forwards}
+@keyframes fall{to{transform:translate(var(--drift),calc(100svh + 25px)) rotate(var(--spin))}}
+@media(prefers-reduced-motion:reduce){#yes{transition:none}#confetti{display:none}}
+</style>
+</head>
+<body>
+<main class="ticket" aria-label="Emergency boarding pass">
+  <header><span>✈ DELULU AIRLINES</span><span class="stamp">FLIGHT DELAYED</span></header>
+  <div class="content">
+    <div class="route">
+      <div><small>FROM</small><strong>AIRPORT JAIL</strong></div>
+      <span class="flight" aria-hidden="true">✈</span>
+      <div><small>TO</small><strong>INDIA</strong></div>
+    </div>
+    <section id="question">
+      <div class="mascot" aria-hidden="true">🫡</div>
+      <h1><span id="greeting"></span>Can I make you laugh?</h1>
+      <p>Your flight got delayed, so I made you a website. This is apparently how I cope.</p>
+      <div class="actions">
+        <button id="yes" type="button">Yes, impress me</button>
+        <button id="no" type="button">No, I’m in airport jail</button>
+      </div>
+      <p class="announcement" id="announcement" role="status">Gate announcement: emotional support is now boarding.</p>
+    </section>
+    <section id="accepted" hidden>
+      <div class="mascot" aria-hidden="true">🎉</div>
+      <h2 id="result-title" tabindex="-1">You’ve been upgraded.</h2>
+      <p>Welcome to first-class friendship. Your perks include one imaginary samosa and unlimited texts complaining about the airport.</p>
+      <p>Seriously though, being stuck there sucks. I’m here if you want company while you wait. 💜</p>
+      <button id="restart" type="button">Replay the chaos ↻</button>
+    </section>
+  </div>
+  <footer><span>PASSENGER&nbsp; <span id="passenger">YOU</span></span><span class="seat">SEAT&nbsp; 1A IN MY HEART</span></footer>
+</main>
+<div id="confetti" aria-hidden="true"></div>
+<script>
+const name = new URLSearchParams(location.hash.slice(1)).get('to');
+if (name && /^[\p{L}][\p{L} .'-]{0,23}$/u.test(name)) {
+  document.querySelector('#greeting').textContent = name + ', ';
+  document.querySelector('#passenger').textContent = name.toUpperCase();
+  document.title = name + '’s Emergency Boarding Pass';
+}
+const question = document.querySelector('#question');
+const accepted = document.querySelector('#accepted');
+const yes = document.querySelector('#yes');
+const no = document.querySelector('#no');
+const announcement = document.querySelector('#announcement');
+const confetti = document.querySelector('#confetti');
+const initial = [yes.textContent, no.textContent, announcement.textContent];
+const updates = [
+  ['Still no', 'Gate update: your no has been delayed.'],
+  ['Definitely no', 'We’re experiencing unexpected levels of sass.'],
+  ['Absolutely not', 'The pilot says you’re being a little difficult.'],
+  ['Call my lawyer', 'Your lawyer is also waiting at the gate.'],
+  ['I plead the fifth', 'Due to turbulence, the yes button has expanded.'],
+  ['No ❤️', 'The airline has upgraded your yes to business class.']
+];
+let attempts = 0;
+no.addEventListener('click', () => {
+  attempts += 1;
+  const growth = Math.min(attempts, 9);
+  yes.style.setProperty('--size', (1 + growth * .2) + 'rem');
+  yes.style.setProperty('--pad-x', (16 + growth * 2) + 'px');
+  yes.style.setProperty('--pad-y', (11 + growth * 1.2) + 'px');
+  const [label, message] = updates[(attempts - 1) % updates.length];
+  no.textContent = label;
+  announcement.textContent = message + (attempts > updates.length ? ' (Appeal #' + attempts + ')' : '');
+  if (attempts >= 5) yes.textContent = 'YES ✈';
+});
+yes.addEventListener('click', () => {
+  question.hidden = true;
+  accepted.hidden = false;
+  document.querySelector('#result-title').focus();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const colors = ['#633de3', '#ff83ae', '#ffc85f', '#52c8ae'];
+  for (let i = 0; i < 45; i += 1) {
+    const piece = document.createElement('i');
+    piece.style.setProperty('--start', Math.random() * 100 + '%');
+    piece.style.setProperty('--duration', 1 + Math.random() + 's');
+    piece.style.setProperty('--delay', Math.random() * .35 + 's');
+    piece.style.setProperty('--drift', (Math.random() - .5) * 200 + 'px');
+    piece.style.setProperty('--spin', 360 + Math.random() * 720 + 'deg');
+    piece.style.setProperty('--color', colors[i % colors.length]);
+    piece.addEventListener('animationend', () => piece.remove(), { once: true });
+    confetti.append(piece);
+  }
+});
+document.querySelector('#restart').addEventListener('click', () => {
+  attempts = 0;
+  yes.removeAttribute('style');
+  [yes.textContent, no.textContent, announcement.textContent] = initial;
+  confetti.replaceChildren();
+  accepted.hidden = true;
+  question.hidden = false;
+  yes.focus();
+});
+</script>
+</body>
+</html>
