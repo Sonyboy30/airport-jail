@@ -34,6 +34,14 @@ footer{border-top:2px dashed #a498b3;color:#503e63}.seat{text-align:right}
 #confetti i{position:absolute;top:-20px;left:var(--start);width:9px;height:15px;border-radius:2px;background:var(--color);animation:fall var(--duration) var(--delay) ease-in forwards}
 @keyframes fall{to{transform:translate(var(--drift),calc(100svh + 25px)) rotate(var(--spin))}}
 @media(prefers-reduced-motion:reduce){#yes{transition:none}#confetti{display:none}}
+
+.radial{background:repeating-linear-gradient(-45deg,#fff5dc,#fff5dc 13px,#ffebba 13px,#ffebba 26px);border:2px solid #30204b;border-radius:15px;padding:14px;margin:16px 0}
+.radial p{margin:0 auto}.terminal-title{margin-top:18px;max-width:16ch}.terminal-kicker{margin:18px auto 7px;font:700 .72rem/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em}
+.terminal-copy{margin-top:11px}.purple{background:#633de3;color:white;box-shadow:3px 3px #30204b}.ghost{background:#f2edff}.gate-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:19px}.gate-nav button{font-size:.85rem}
+.board{display:grid;grid-template-columns:1fr;gap:9px;margin:17px 0}.board button{display:grid;grid-template-columns:2rem 1fr auto;gap:9px;align-items:center;text-align:left;background:#f2edff;padding:11px 12px}.board button:nth-child(2){background:#fff0c6}.board button:nth-child(3){background:#ffe5ef}.board button i{font:700 .68rem ui-monospace,monospace;font-style:normal}.pass-counter{font:700 .73rem ui-monospace,monospace;color:#503e63;margin:14px auto}.progress{width:100%;height:8px;background:#ebe1ff;border-radius:1em;overflow:hidden}.progress span{display:block;width:var(--progress,0%);height:100%;background:#633de3;transition:width .25s}
+.choices{display:grid;gap:9px;margin-top:16px}.choices button{background:#f2edff}.choices button:nth-child(2){background:#fff0c6}.choices button:nth-child(3){background:#ffe5ef}
+.choices button[aria-disabled=true]{opacity:.65}.response{min-height:3.1em;margin:13px auto 0;font-weight:650}.case-grid,.snack-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}.case-grid button,.snack-grid button{padding:7px 3px;font-size:1.6rem;background:#f2edff}.case-grid button{min-height:67px}.snack-grid button{min-height:49px}.case-grid button[aria-disabled=true]{opacity:.72}.snack-grid button:focus-visible{outline-offset:1px}.game-counter{font:700 .8rem ui-monospace,monospace;margin-top:14px}.letter{margin-top:18px;text-align:left;background:#fff3dc;border:2px solid #30204b;border-radius:16px;padding:5px 15px 17px;box-shadow:3px 4px #30204b}.letter p{max-width:none;margin-top:12px}.letter strong{color:#22153e}.prize{font-size:1.5rem}
+@media(prefers-reduced-motion:reduce){.progress span{transition:none}}
 </style>
 </head>
 <body>
@@ -47,7 +55,7 @@ footer{border-top:2px dashed #a498b3;color:#503e63}.seat{text-align:right}
     </div>
     <section id="question">
       <div class="mascot" aria-hidden="true">🫡</div>
-      <h1><span id="greeting"></span>Can I make you laugh?</h1>
+      <h1><span id="greeting"></span><span id="ask-start">Can</span> I make you laugh?</h1>
       <p>Your flight got delayed, so I made you a website. This is apparently how I cope.</p>
       <div class="actions">
         <button id="yes" type="button">Yes, impress me</button>
@@ -55,12 +63,49 @@ footer{border-top:2px dashed #a498b3;color:#503e63}.seat{text-align:right}
       </div>
       <p class="announcement" id="announcement" role="status">Gate announcement: emotional support is now boarding.</p>
     </section>
+
     <section id="accepted" hidden>
-      <div class="mascot" aria-hidden="true">🎉</div>
+      <div class="mascot" id="arrival-mascot" aria-hidden="true">🎉</div>
       <h2 id="result-title" tabindex="-1">You’ve been upgraded.</h2>
-      <p>Welcome to first-class friendship. Your perks include one imaginary samosa and unlimited texts complaining about the airport.</p>
-      <p>Seriously though, being stuck there sucks. I’m here if you want company while you wait. 💜</p>
-      <button id="restart" type="button">Replay the chaos ↻</button>
+      <div class="radial"><p><strong>FIRST CLASS FRIENDSHIP</strong><br>Seat 1A. Unlimited complaining. Zero legroom because I spent the budget on confetti.</p></div>
+      <p class="terminal-copy" id="arrival-joke"></p>
+      <div class="gate-nav"><button type="button" class="purple" data-go="terminal">Take me to the lounge →</button><button id="restart" type="button" class="ghost">Back to check-in</button></div>
+    </section>
+    <section class="terminal-view" id="terminal" hidden>
+      <p class="terminal-kicker">Delulu Airlines · Terminal D</p>
+      <h2 tabindex="-1" class="terminal-title">The Delay Lounge</h2>
+      <p class="terminal-copy">While your real flight figures itself out, clear three gates to unlock your emergency care package.</p>
+      <p class="pass-counter" id="pass-counter"></p><div class="progress" aria-hidden="true"><span id="stamp-progress"></span></div>
+      <div class="board">
+        <button type="button" data-go="security"><span aria-hidden="true">🛂</span><strong>Unhinged TSA</strong><i id="security-status">GATE A</i></button>
+        <button type="button" data-go="baggage"><span aria-hidden="true">🧳</span><strong>Lost &amp; Found</strong><i id="baggage-status">GATE B</i></button>
+        <button type="button" data-go="snacks"><span aria-hidden="true">🥟</span><strong>Samosa Bandit</strong><i id="snacks-status">GATE C</i></button>
+      </div>
+      <button id="package" class="purple" type="button" data-go="letter" disabled>🔒 Care package</button>
+    </section>
+    <section class="terminal-view" id="security" hidden>
+      <p class="terminal-kicker">Gate A · Security</p><h2 class="terminal-title" tabindex="-1">Unhinged TSA</h2>
+      <p id="security-question" class="terminal-copy"></p><div id="security-options" class="choices"></div>
+      <p id="security-response" class="response" role="status"></p>
+      <div class="gate-nav"><button id="security-next" type="button" class="purple" hidden>Next passenger →</button><button type="button" class="ghost" data-go="terminal">Back to lounge</button></div>
+    </section>
+    <section class="terminal-view" id="baggage" hidden>
+      <p class="terminal-kicker">Gate B · Baggage claim</p><h2 class="terminal-title" tabindex="-1">Lost &amp; Found</h2>
+      <p class="terminal-copy">One suitcase contains your stamp. One contains a pigeon with opinions. Open them.</p>
+      <div id="bags" class="case-grid"></div><p id="bag-response" class="response" role="status"></p>
+      <div class="gate-nav"><button id="bag-reset" type="button" class="purple">Reshuffle</button><button type="button" class="ghost" data-go="terminal">Back to lounge</button></div>
+    </section>
+    <section class="terminal-view" id="snacks" hidden>
+      <p class="terminal-kicker">Gate C · Snack patrol</p><h2 class="terminal-title" tabindex="-1">Samosa Bandit</h2>
+      <p class="terminal-copy">Grab 8 samosas before the airport pigeon gets ideas. Tap the samosa each time it moves.</p>
+      <p class="game-counter" role="status" id="snack-score"></p><div class="snack-grid" id="snack-grid"></div>
+      <p id="snack-response" class="response" role="status"></p>
+      <div class="gate-nav"><button id="snack-reset" type="button" class="purple">Play again</button><button type="button" class="ghost" data-go="terminal">Back to lounge</button></div>
+    </section>
+    <section class="terminal-view" id="letter" hidden>
+      <p class="terminal-kicker">Special delivery · First Class Friendship</p><h2 class="terminal-title" tabindex="-1">Emergency care package</h2>
+      <div class="letter"><p class="prize" aria-hidden="true">🥟 💌 ✈️</p><p><strong id="letter-greeting">Hey you,</strong></p><p>Being stuck at an airport when you just want to get to India really sucks. I figured if I couldn’t get your flight moving, I could at least make you spend a few minutes arguing with a fake airline.</p><p>Text me your most dramatic airport complaint. I’ll take your side even if the pigeon has a point. 💜</p></div>
+      <div class="gate-nav"><button class="purple" type="button" data-go="terminal">Back to the lounge</button><button id="all-reset" class="ghost" type="button">Replay from check-in ↻</button></div>
     </section>
   </div>
   <footer><span>PASSENGER&nbsp; <span id="passenger">YOU</span></span><span class="seat">SEAT&nbsp; 1A IN MY HEART</span></footer>
@@ -71,6 +116,7 @@ const name = new URLSearchParams(location.hash.slice(1)).get('to');
 if (name && /^[\p{L}][\p{L} .'-]{0,23}$/u.test(name)) {
   document.querySelector('#greeting').textContent = name + ', ';
   document.querySelector('#passenger').textContent = name.toUpperCase();
+  document.querySelector('#ask-start').textContent = 'can';
   document.title = name + '’s Emergency Boarding Pass';
 }
 const question = document.querySelector('#question');
@@ -98,7 +144,6 @@ no.addEventListener('click', () => {
   const [label, message] = updates[(attempts - 1) % updates.length];
   no.textContent = label;
   announcement.textContent = message + (attempts > updates.length ? ' (Appeal #' + attempts + ')' : '');
-  if (attempts >= 5) yes.textContent = 'YES ✈';
 });
 yes.addEventListener('click', () => {
   question.hidden = true;
@@ -127,6 +172,170 @@ document.querySelector('#restart').addEventListener('click', () => {
   question.hidden = false;
   yes.focus();
 });
+
+(() => {
+  const byId = id => document.getElementById(id);
+  const views = [...document.querySelectorAll('.terminal-view'), question, accepted];
+  const cleared = new Set();
+  const reactions = ['😐','🙄','😭','🫠','🐦','🫡'];
+  const passengerName = byId('greeting').textContent.trim().replace(/,$/, '');
+  if (passengerName) byId('letter-greeting').textContent = 'Hey ' + passengerName + ',';
+  const outcomes = [
+    { ask:'A passenger is trying to bring their emotional support iced coffee through security. You say…', options:[['Let her through','Excellent. You have chosen peace.'],['Confiscate it','She has already written a 14-slide Instagram story about you.'],['Ask for a sip','The TSA has suspended you from liquids duty.']] },
+    { ask:'A pigeon claims it’s a pilot. What’s your next move?', options:[['Ask to see ID','It handed you a crumb. Seems legit.'],['Upgrade it to first class','It’s now asking for a tiny hot towel.'],['Put it on the flight crew','Honestly, someone has to fly this thing.']] },
+    { ask:'You find a $23 airport sandwich. Is it dangerous?', options:[['Yes, financially','Correct. The real threat was at the register.'],['Only if it’s egg salad','Everyone within three gates agrees.'],['I’ll risk it','Respect. Please include the sandwich in your will.']] }
+  ];
+  let securityRound = 0;
+  let bagsOpened = new Set();
+  let prizeBag = 0;
+  let snackCount = 0;
+  let snackTile = -1;
+  let snackComplete = false;
+  const snackTraps = ['🧃','🧦','🐦','☕','🧻','🍪','🎧','🪙','🧃'];
+  const trapNames = ['juice','sock','pigeon','coffee','toilet paper','cookie','headphones','coin','juice'];
+  const bagLoot = [['🐦','A pigeon. It says the delay builds character.'],['🧦','One sock, size emotionally unavailable.'],['🧾','A receipt for a $14 bottle of airport water.'],['🍌','A banana with elite boarding status.'],['🪫','The charger someone said you could borrow. It’s broken.']];
+  const tiles = snackTraps.map((_, index) => {
+    const tile = document.createElement('button');
+    tile.type = 'button';
+    tile.addEventListener('click', () => tapSnack(index));
+    byId('snack-grid').append(tile);
+    return tile;
+  });
+
+  function stamp(gate) {
+    cleared.add(gate);
+    byId(gate + '-status').textContent = '✓ STAMPED';
+  }
+
+  function renderBoard() {
+    byId('pass-counter').textContent = cleared.size + ' / 3 stamps collected';
+    byId('stamp-progress').style.setProperty('--progress', (cleared.size / 3 * 100) + '%');
+    byId('package').disabled = cleared.size < 3;
+    byId('package').textContent = cleared.size < 3 ? '🔒 Care package' : '💌 Open my care package';
+  }
+
+  function show(id) {
+    const panel = byId(id);
+    if (id === 'terminal') renderBoard();
+    if (id === 'letter' && cleared.size < 3) return;
+    for (const view of views) view.hidden = view !== panel;
+    const heading = panel.querySelector('h1,h2');
+    heading.tabIndex = -1;
+    heading.focus({preventScroll:true});
+    window.scrollTo(0, 0);
+  }
+
+  function renderSecurity() {
+    const round = outcomes[securityRound];
+    const options = byId('security-options');
+    const next = byId('security-next');
+    byId('security-question').textContent = round.ask;
+    byId('security-response').textContent = '';
+    next.hidden = true;
+    options.replaceChildren();
+    for (const [label, response] of round.options) {
+      const choice = document.createElement('button');
+      choice.type = 'button';
+      choice.textContent = label;
+      choice.addEventListener('click', () => {
+        if (choice.getAttribute('aria-disabled') === 'true') return;
+        for (const button of options.children) button.setAttribute('aria-disabled', 'true');
+        const last = securityRound === outcomes.length - 1;
+        if (last) stamp('security');
+        byId('security-response').textContent = response + (last ? ' 🛂 Stamp earned!' : '');
+        next.textContent = last ? 'Play again ↻' : 'Next passenger →';
+        next.hidden = false;
+      });
+      options.append(choice);
+    }
+  }
+
+  function renderBags() {
+    bagsOpened = new Set();
+    prizeBag = Math.floor(Math.random() * 6);
+    const grid = byId('bags');
+    grid.replaceChildren();
+    byId('bag-response').textContent = '';
+    for (let index = 0; index < 6; index += 1) {
+      const bag = document.createElement('button');
+      bag.type = 'button';
+      bag.textContent = '🧳';
+      bag.setAttribute('aria-label', 'Open suitcase ' + (index + 1));
+      bag.addEventListener('click', () => {
+        if (bagsOpened.has(index)) return;
+        bagsOpened.add(index);
+        const winner = index === prizeBag;
+        const [icon, line] = winner ? ['🎟️','A stamp! Your emotional baggage has officially cleared customs.'] : bagLoot[index < prizeBag ? index : index - 1];
+        bag.textContent = icon;
+        bag.setAttribute('aria-disabled', 'true');
+        bag.setAttribute('aria-label', 'Suitcase ' + (index + 1) + ': ' + line);
+        byId('bag-response').textContent = line;
+        if (winner) stamp('baggage');
+      });
+      grid.append(bag);
+    }
+  }
+
+  function renderSnacks() {
+    const jump = 1 + Math.floor(Math.random() * (tiles.length - 1));
+    snackTile = (snackTile + jump) % tiles.length;
+    byId('snack-score').textContent = snackCount + ' / 8 samosas secured';
+    for (const [index, tile] of tiles.entries()) {
+      const isSnack = index === snackTile;
+      tile.textContent = isSnack ? '🥟' : snackTraps[index];
+      tile.setAttribute('aria-label', isSnack ? 'Grab the samosa' : trapNames[index]);
+      tile.disabled = snackComplete;
+    }
+  }
+
+  function tapSnack(index) {
+    if (snackComplete) return;
+    if (index !== snackTile) {
+      byId('snack-response').textContent = index === 2 ? 'The pigeon is now your sworn enemy.' : 'Good hustle. Horrible snack.';
+      return;
+    }
+    snackCount += 1;
+    snackComplete = snackCount === 8;
+    if (snackComplete) stamp('snacks');
+    byId('snack-response').textContent = snackComplete ? 'Stamp earned. The pigeon is filing a formal complaint.' : 'Yoink. Get the next one.';
+    renderSnacks();
+    if (snackComplete) byId('snack-reset').focus();
+  }
+
+  function resetSnacks() {
+    snackCount = 0;
+    snackComplete = false;
+    byId('snack-response').textContent = '';
+    renderSnacks();
+  }
+
+  document.querySelectorAll('[data-go]').forEach(button => button.addEventListener('click', () => show(button.dataset.go)));
+  byId('security-next').addEventListener('click', () => {
+    securityRound = (securityRound + 1) % outcomes.length;
+    renderSecurity();
+    byId('security-options').firstElementChild.focus();
+  });
+  byId('bag-reset').addEventListener('click', renderBags);
+  byId('snack-reset').addEventListener('click', resetSnacks);
+  no.addEventListener('click', () => { question.querySelector('.mascot').textContent = reactions[(attempts - 1) % reactions.length]; });
+  yes.addEventListener('click', () => {
+    byId('arrival-joke').textContent = attempts ? 'Your ' + attempts + (attempts === 1 ? ' objection has' : ' objections have') + ' been forwarded to a pigeon.' : 'You said yes on the first try. The airline is deeply suspicious.';
+  });
+  byId('restart').addEventListener('click', () => { question.querySelector('.mascot').textContent = '🫡'; });
+  byId('all-reset').addEventListener('click', () => {
+    cleared.clear();
+    for (const [gate, label] of [['security','GATE A'],['baggage','GATE B'],['snacks','GATE C']]) byId(gate + '-status').textContent = label;
+    securityRound = 0;
+    renderSecurity();
+    renderBags();
+    resetSnacks();
+    show('question');
+    byId('restart').click();
+  });
+  renderSecurity();
+  renderBags();
+  resetSnacks();
+})();
 </script>
 </body>
 </html>
